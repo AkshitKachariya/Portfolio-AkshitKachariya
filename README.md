@@ -19,7 +19,7 @@ A modern, responsive personal portfolio website built with **React**, **Vite**, 
 
 ## Tech Stack
 
-- **Frontend:** React 19, Vite 7, Tailwind CSS 4
+- **Frontend:** React, Vite, Tailwind CSS
 - **Animations & Scroll:** GSAP (ScrollTrigger), Lenis
 - **Icons:** Lucide React
 - **Contact Delivery:** Google Apps Script Web App
