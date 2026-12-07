@@ -45,39 +45,6 @@ Portfolio-AkshitKachariya/
 
 ---
 
-## Getting Started
-
-1. **Clone the repository**
-   ```bash
-   git clone https://github.com/AkshitKachariya/Portfolio-AkshitKachariya.git
-   cd Portfolio-AkshitKachariya
-   ```
-
-2. **Install dependencies**
-   ```bash
-   npm install
-   ```
-
-3. **Configure environment variables**
-   Create a `.env` file in the project root:
-   ```env
-   VITE_CONTACT_EMAIL=your-email@example.com
-   VITE_CONTACT_SCRIPT_URL=https://script.google.com/macros/s/your-deployment-id/exec
-   ```
-
-4. **Run locally**
-   ```bash
-   npm run dev
-   ```
-
-5. **Lint & build for production**
-   ```bash
-   npm run lint
-   npm run build
-   ```
-
----
-
 ## Connect
 
 - **GitHub:** [github.com/AkshitKachariya](https://github.com/AkshitKachariya)
