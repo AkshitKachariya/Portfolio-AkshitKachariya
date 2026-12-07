@@ -1,8 +1,11 @@
-import { useState, useEffect, useRef } from 'react'
-import CustomCursor from './components/CustomCursor'
-import Sidebar from './components/Sidebar'
-import Footer from './components/Footer'
+import { useState, useEffect } from 'react'
+import Lenis from 'lenis'
+import { gsap, ScrollTrigger, prefersReducedMotion } from './lib/gsap'
+import Navbar from './components/Navbar'
 import Preloader from './components/Preloader'
+import ParticleCanvas from './components/ParticleCanvas'
+import Marquee from './components/Marquee'
+import Footer from './components/Footer'
 import Hero from './sections/Hero'
 import About from './sections/About'
 import Skills from './sections/Skills'
@@ -17,102 +20,104 @@ const sections = ['hero', 'about', 'skills', 'experience', 'projects', 'educatio
 export default function App() {
   const [activeSection, setActiveSection] = useState('hero')
   const [isLoading, setIsLoading] = useState(true)
+  const [isHeroReady, setIsHeroReady] = useState(false)
 
-  // Scroll-spy — track which section is in view
+  // Lenis smooth scroll, driven by GSAP's ticker so ScrollTrigger and Lenis stay perfectly in sync
   useEffect(() => {
-    if (isLoading) return
+    if (isLoading) return undefined
+
+    const lenis = new Lenis({
+      duration: 1.05,
+      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      orientation: 'vertical',
+      smoothWheel: !prefersReducedMotion(),
+      wheelMultiplier: 0.95,
+      touchMultiplier: 1.15,
+      autoRaf: false,
+    })
+    window.__lenis = lenis
+
+    lenis.on('scroll', ScrollTrigger.update)
+    const tick = (time) => lenis.raf(time * 1000)
+    gsap.ticker.add(tick)
+    gsap.ticker.lagSmoothing(0)
+
+    return () => {
+      gsap.ticker.remove(tick)
+      gsap.ticker.lagSmoothing(500, 33)
+      delete window.__lenis
+      lenis.destroy()
+    }
+  }, [isLoading])
+
+  // Once the preloader is gone the page has its real height: re-measure every ScrollTrigger
+  useEffect(() => {
+    if (isLoading) return undefined
+    const refresh = () => ScrollTrigger.refresh()
+    const raf = requestAnimationFrame(refresh)
+    const timer = setTimeout(refresh, 600)
+    document.fonts?.ready.then(refresh)
+    window.addEventListener('load', refresh)
+    return () => {
+      cancelAnimationFrame(raf)
+      clearTimeout(timer)
+      window.removeEventListener('load', refresh)
+    }
+  }, [isLoading])
+
+  // Scrollspy: IntersectionObserver for active section tracking
+  useEffect(() => {
+    if (isLoading) return undefined
+
+    const handleScrollTop = () => {
+      if (window.scrollY < 180) setActiveSection('hero')
+    }
+    window.addEventListener('scroll', handleScrollTop, { passive: true })
 
     const observers = []
-
     sections.forEach((id) => {
       const el = document.getElementById(id)
       if (!el) return
-
       const observer = new IntersectionObserver(
         ([entry]) => {
-          if (entry.isIntersecting) {
-            setActiveSection(id)
-          }
+          if (entry.isIntersecting) setActiveSection(id)
         },
-        {
-          rootMargin: '-30% 0px -60% 0px',
-          threshold: 0,
-        }
+        { rootMargin: '-22% 0px -48% 0px', threshold: 0 }
       )
       observer.observe(el)
       observers.push(observer)
     })
 
-    return () => observers.forEach(o => o.disconnect())
+    return () => {
+      window.removeEventListener('scroll', handleScrollTop)
+      observers.forEach((o) => o.disconnect())
+    }
   }, [isLoading])
 
   return (
     <>
-      {isLoading && <Preloader onComplete={() => setIsLoading(false)} />}
-      
-      <div 
-        className={!isLoading ? 'animate-fade-in is-ready' : ''}
-        style={{ 
-          display: 'flex', 
-          minHeight: '100vh', 
-          background: 'var(--bg-primary)',
-          opacity: isLoading ? 0 : 1,
-          transition: 'opacity 1.2s cubic-bezier(0.4, 0, 0.2, 1)',
-          overflow: isLoading ? 'hidden' : 'auto',
-          height: isLoading ? '100vh' : 'auto'
-        }}
-      >
-        {/* Custom cursor */}
-        <CustomCursor />
+      {isLoading && (
+        <Preloader onStartReveal={() => setIsHeroReady(true)} onComplete={() => setIsLoading(false)} />
+      )}
 
-        {/* Left sidebar nav */}
-        <Sidebar activeSection={activeSection} />
+      <div className={`min-h-screen bg-[#FFF8F0] text-[#4B2E2B] ${isLoading ? 'h-screen overflow-hidden' : ''}`}>
+        <ParticleCanvas />
+        <div className="noise-overlay" aria-hidden="true" />
+        <Navbar activeSection={activeSection} onSelectSection={setActiveSection} />
 
-        {/* Main content — offset by sidebar width on desktop */}
-        <main
-          style={{
-            flex: 1,
-            marginLeft: 'var(--nav-width)',
-            minHeight: '100vh',
-            position: 'relative',
-          }}
-        >
-          {/* Ambient background orbs */}
-          <div style={{
-            position: 'fixed',
-            top: '15%',
-            right: '5%',
-            width: '600px',
-            height: '600px',
-            background: 'radial-gradient(circle, rgba(52,211,153,0.04) 0%, transparent 70%)',
-            borderRadius: '50%',
-            filter: 'blur(60px)',
-            pointerEvents: 'none',
-            zIndex: 0,
-          }} />
-          <div style={{
-            position: 'fixed',
-            bottom: '10%',
-            left: '5%',
-            width: '400px',
-            height: '400px',
-            background: 'radial-gradient(circle, rgba(234,179,8,0.03) 0%, transparent 70%)',
-            borderRadius: '50%',
-            filter: 'blur(60px)',
-            pointerEvents: 'none',
-            zIndex: 0,
-          }} />
-
-          {/* Page sections */}
-          <Hero />
+        <main className="relative z-10 lg:pl-16">
+          <Hero isReady={isHeroReady} />
+          <Marquee />
           <About />
           <Skills />
           <Experience />
           <Projects />
           <Education />
-          <Contact />
-          <Footer />
         </main>
+
+        {/* dark finale: full-bleed, so it sits outside the padded <main> */}
+        <Contact />
+        <Footer />
       </div>
     </>
   )

@@ -1,168 +1,96 @@
-import { useEffect, useState, useMemo } from 'react'
+import { useLayoutEffect, useRef } from 'react'
+import { gsap } from '../lib/gsap'
+import { serif, mono } from '../lib/ui'
 
-export default function Preloader({ onComplete }) {
-    const [isVisible, setIsVisible] = useState(true)
-    const [progress, setProgress] = useState(0)
+const NAME = 'PORTFOLIO'
 
-    // Generate random particles
-    const particles = useMemo(() => {
-        return Array.from({ length: 20 }).map((_, i) => ({
-            id: i,
-            left: `${Math.random() * 100}%`,
-            top: `${Math.random() * 100}%`,
-            size: Math.random() * 3 + 1,
-            duration: Math.random() * 3 + 2,
-            delay: Math.random() * 2
-        }))
-    }, [])
+export default function Preloader({ onStartReveal, onComplete }) {
+  const root = useRef(null)
+  const startRef = useRef(onStartReveal)
+  const doneRef = useRef(onComplete)
+  const counter = useRef(null)
 
-    useEffect(() => {
-        const interval = setInterval(() => {
-            setProgress(prev => {
-                if (prev >= 100) {
-                    clearInterval(interval)
-                    setTimeout(() => {
-                        setIsVisible(false)
-                        setTimeout(onComplete, 800)
-                    }, 500)
-                    return 100
-                }
-                return prev + 2
-            })
-        }, 25)
+  useLayoutEffect(() => {
+    startRef.current = onStartReveal
+    doneRef.current = onComplete
+  }, [onStartReveal, onComplete])
 
-        return () => clearInterval(interval)
-    }, [onComplete])
+  useLayoutEffect(() => {
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const ctx = gsap.context(() => {
+      const count = { v: 0 }
+      const tl = gsap.timeline()
 
-    if (!isVisible) return null
+      if (reduced) {
+        tl.add(() => startRef.current?.(), 0.2).add(() => doneRef.current?.(), 0.6)
+        return
+      }
 
-    return (
-        <div style={{
-            position: 'fixed',
-            inset: 0,
-            zIndex: 9999,
-            background: '#0a0a0b',
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'center',
-            justifyContent: 'center',
-            overflow: 'hidden'
-        }}>
-            {/* Background Particles */}
-            {particles.map(p => (
-                <div key={p.id} style={{
-                    position: 'absolute',
-                    left: p.left,
-                    top: p.top,
-                    width: `${p.size}px`,
-                    height: `${p.size}px`,
-                    background: '#fbbf24',
-                    borderRadius: '50%',
-                    opacity: 0.15,
-                    filter: 'blur(1px)',
-                    animation: `float ${p.duration}s ease-in-out ${p.delay}s infinite alternate`
-                }} />
-            ))}
+      tl.from('[data-pre-top], [data-pre-bottom]', { opacity: 0, y: 12, duration: 0.6, ease: 'power3.out' }, 0)
+        .from('[data-pre-char]', { yPercent: 120, rotate: 8, duration: 0.9, ease: 'power4.out', stagger: 0.04 }, 0.15)
+        .to(count, {
+          v: 100,
+          duration: 1.9,
+          ease: 'power2.inOut',
+          onUpdate: () => {
+            if (counter.current) counter.current.textContent = String(Math.round(count.v)).padStart(3, '0')
+          },
+        }, 0.1)
+        .to('[data-pre-bar]', { scaleX: 1, duration: 1.9, ease: 'power2.inOut' }, 0.1)
+        // name sweeps up, curtain splits open
+        .to('[data-pre-char]', { yPercent: -120, duration: 0.55, ease: 'power3.in', stagger: 0.02 }, 2.1)
+        .to('[data-pre-ui]', { opacity: 0, duration: 0.35, ease: 'power2.in' }, 2.15)
+        .add(() => startRef.current?.(), 2.45)
+        .to('[data-pre-half="top"]', { yPercent: -100, duration: 1, ease: 'power4.inOut' }, 2.45)
+        .to('[data-pre-half="bottom"]', { yPercent: 100, duration: 1, ease: 'power4.inOut' }, 2.45)
+        .add(() => doneRef.current?.(), 3.4)
+    }, root)
+    return () => ctx.revert()
+  }, [])
 
-            <div style={{ position: 'relative' }}>
-                {/* Modern Shimmer Logo */}
-                <div className="shimmer-text" style={{
-                    fontFamily: 'Outfit',
-                    fontSize: '2.2rem',
-                    fontWeight: 800,
-                    color: 'rgba(255,255,255,0.1)',
-                    letterSpacing: '-0.5px',
-                    zIndex: 2,
-                    whiteSpace: 'nowrap',
-                    position: 'relative',
-                    background: 'linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(251,191,36,0.8) 50%, rgba(255,255,255,0) 100%)',
-                    backgroundSize: '200% 100%',
-                    WebkitBackgroundClip: 'text',
-                    backgroundClip: 'text',
-                    animation: 'shimmer 2.5s infinite linear'
-                }}>
-                    <span style={{ color: '#fbbf24', opacity: 0.6 }}>&lt;</span>
-                    <span style={{ margin: '0 8px', color: '#fff' }}>Akshit</span>
-                    <span style={{ color: '#fbbf24', opacity: 0.6 }}> /&gt;</span>
-                </div>
-                
-                {/* Subtle Glow behind text */}
-                <div style={{
-                    position: 'absolute',
-                    top: '50%',
-                    left: '50%',
-                    transform: 'translate(-50%, -50%)',
-                    width: '150%',
-                    height: '150%',
-                    background: 'radial-gradient(circle, rgba(251,191,36,0.1) 0%, transparent 70%)',
-                    filter: 'blur(20px)',
-                    zIndex: 1
-                }} />
-            </div>
+  return (
+    <div ref={root} className="pointer-events-auto fixed inset-0 z-[999999] overflow-hidden">
+      {/* split curtain */}
+      <div data-pre-half="top" className="absolute inset-x-0 top-0 h-1/2 bg-[#4B2E2B]" />
+      <div data-pre-half="bottom" className="absolute inset-x-0 bottom-0 h-1/2 bg-[#4B2E2B]" />
 
-            {/* Loading elements */}
-            <div style={{ marginTop: '60px', textAlign: 'center' }}>
-                <div style={{
-                    fontFamily: 'JetBrains Mono',
-                    fontSize: '0.75rem',
-                    color: '#fbbf24',
-                    letterSpacing: '0.5em',
-                    textTransform: 'uppercase',
-                    marginBottom: '20px',
-                    fontWeight: 500,
-                    opacity: 0.8
-                }}>
-                    {progress < 100 ? 'Initializing...' : 'Ready'}
-                </div>
-
-                <div style={{
-                    width: '240px',
-                    height: '3px',
-                    background: 'rgba(255,255,255,0.05)',
-                    borderRadius: '10px',
-                    overflow: 'hidden',
-                    position: 'relative',
-                    border: '1px solid rgba(255,255,255,0.02)'
-                }}>
-                    <div style={{
-                        position: 'absolute',
-                        left: 0,
-                        top: 0,
-                        height: '100%',
-                        width: `${progress}%`,
-                        background: 'linear-gradient(90deg, #fbbf24 0%, #f59e0b 100%)',
-                        boxShadow: '0 0 12px rgba(251,191,36,0.4)',
-                        transition: 'width 0.1s linear'
-                    }} />
-                </div>
-                
-                <div style={{
-                    fontFamily: 'JetBrains Mono',
-                    fontSize: '0.65rem',
-                    color: 'rgba(255,255,255,0.2)',
-                    marginTop: '12px',
-                    letterSpacing: '0.1em'
-                }}>
-                    {progress}%
-                </div>
-            </div>
-
-            <style>{`
-                @keyframes shimmer {
-                    0% { background-position: -200% 0; }
-                    100% { background-position: 200% 0; }
-                }
-                @keyframes float {
-                    0% { transform: translateY(0px) translateX(0px); opacity: 0.1; }
-                    50% { opacity: 0.3; }
-                    100% { transform: translateY(-20px) translateX(10px); opacity: 0.1; }
-                }
-                @keyframes pulse {
-                    0% { opacity: 0.5; }
-                    50% { opacity: 1; }
-                    100% { opacity: 0.5; }
-                }
-            `}</style>
+      <div data-pre-ui className="relative flex h-full flex-col justify-between p-6 text-[#FFF8F0] sm:p-12">
+        <div data-pre-top className={`${mono} flex items-center justify-between text-[10px] tracking-widest text-[#C08552] uppercase sm:text-xs`}>
+          <span>Portfolio</span>
+          <span>Surat, Gujarat</span>
         </div>
-    )
+
+        <div className="flex flex-col items-center text-center">
+          <div className={`${serif} flex flex-wrap items-center justify-center gap-x-4 text-[2.4rem] leading-tight font-bold tracking-wide sm:gap-x-8 sm:text-7xl lg:text-8xl`} aria-label={NAME}>
+            {NAME.split(' ').map((word, wi) => (
+              <span key={wi} aria-hidden="true" className="flex">
+                {[...word].map((c, ci) => (
+                  <span key={ci} className="-my-[0.1em] inline-block overflow-hidden py-[0.1em]">
+                    <span data-pre-char className="inline-block">{c}</span>
+                  </span>
+                ))}
+              </span>
+            ))}
+          </div>
+          <p data-pre-bottom className={`${mono} mt-4 text-[10px] tracking-[0.3em] text-[#DEC4AD] uppercase sm:mt-6 sm:text-xs`}>
+            Full Stack Web Developer
+          </p>
+        </div>
+
+        <div data-pre-bottom className="flex items-end justify-between gap-6">
+          <div className="flex-1">
+            <div className="h-[2px] w-full overflow-hidden bg-[#C08552]/25">
+              <div data-pre-bar className="h-full origin-left scale-x-0 bg-[#C08552]" />
+            </div>
+            <span className={`${mono} mt-3 block text-[10px] tracking-widest text-[#C08552] uppercase sm:text-xs`}>
+              Loading experience
+            </span>
+          </div>
+          <span ref={counter} className={`${serif} text-5xl leading-none font-bold text-[#FFF8F0] tabular-nums sm:text-8xl`}>
+            000
+          </span>
+        </div>
+      </div>
+    </div>
+  )
 }

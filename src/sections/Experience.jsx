@@ -1,261 +1,190 @@
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
+import { Calendar, ChevronDown, CheckCircle2, Layers } from 'lucide-react'
+import { useGsap } from '../hooks/useGsap'
+import { gsap, animateHeight } from '../lib/gsap'
+import { serif, heading, body, mono, card, chip, sectionPad } from '../lib/ui'
+import SectionHeader from '../components/SectionHeader'
+import CountUp from '../components/CountUp'
+
+const techUsed = ['HTML', 'CSS', 'JavaScript', 'Tailwind CSS', 'React', 'Node.js', 'Express.js', 'MongoDB', 'Figma', 'Postman']
+
+const highlights = [
+  'Built real-world full-stack web applications from scratch',
+  'Designed responsive UIs using Tailwind CSS and React',
+  'Developed RESTful APIs with Node.js and Express.js',
+  'Managed MongoDB databases and integrated with backend',
+  'Conducted UI design in Figma and API testing with Postman',
+]
 
 export default function Experience() {
-    const [isOpen, setIsOpen] = useState(false)
-    const [windowWidth, setWindowWidth] = useState(typeof window !== 'undefined' ? window.innerWidth : 1200)
-    const ref = useRef()
+  const [expanded, setExpanded] = useState(false)
+  const panel = useRef(null)
 
-    useEffect(() => {
-        const handleResize = () => setWindowWidth(window.innerWidth)
-        window.addEventListener('resize', handleResize)
-        return () => window.removeEventListener('resize', handleResize)
-    }, [])
-
-    useEffect(() => {
-        const observer = new IntersectionObserver(
-            ([entry]) => { if (entry.isIntersecting) ref.current?.classList.add('visible') },
-            { threshold: 0.15 }
-        )
-        if (ref.current) observer.observe(ref.current)
-        return () => observer.disconnect()
-    }, [])
-
-    const isMobile = windowWidth <= 768
-    const isTiny = windowWidth <= 492
-
-    const techUsed = [
-        'HTML', 'CSS', 'JavaScript', 'Tailwind CSS', 'React',
-        'Node.js', 'Express.js', 'MongoDB', 'Figma', 'Postman',
-    ]
-
-    return (
-        <section id="experience" style={{ minHeight: 'auto', padding: isMobile ? '4rem 1.5rem' : '4rem 3rem' }}>
-            <div style={{ maxWidth: '1100px', width: '100%' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '16px', marginBottom: '1rem' }}>
-                    <span style={{ fontFamily: 'JetBrains Mono', fontSize: '0.75rem', color: '#fbbf24', letterSpacing: '0.12em', textTransform: 'uppercase' }}>
-                        03. Experience
-                    </span>
-                    <div style={{ flex: 1, height: '1px', background: 'linear-gradient(to right, rgba(251,191,36,0.3), transparent)', maxWidth: '80px' }} />
-                </div>
-
-                <h2 style={{
-                    fontFamily: 'Outfit',
-                    fontSize: 'clamp(2rem, 4vw, 3rem)',
-                    fontWeight: 700,
-                    letterSpacing: '-0.02em',
-                    marginBottom: '2.5rem',
-                    lineHeight: 1.2,
-                }}>
-                    Work <span className="gradient-text">Experience</span>
-                </h2>
-
-                {/* Experience card */}
-                <div ref={ref} className="reveal" style={{ position: 'relative', paddingLeft: isTiny ? '1.5rem' : '2.5rem' }}>
-                    {/* Timeline line */}
-                    <div style={{
-                        position: 'absolute',
-                        left: '0',
-                        top: '1.5rem',
-                        bottom: '0',
-                        width: '1px',
-                        background: 'linear-gradient(to bottom, #fbbf24, rgba(251,191,36,0.1))',
-                    }} />
-
-                    {/* Timeline dot */}
-                    <div style={{
-                        position: 'absolute',
-                        left: '-5px',
-                        top: '1.5rem',
-                        width: '11px',
-                        height: '11px',
-                        background: '#fbbf24',
-                        borderRadius: '50%',
-                        boxShadow: '0 0 0 4px rgba(251,191,36,0.15), 0 0 16px rgba(251,191,36,0.4)',
-                    }} />
-
-                    <div className="glass-card card-hover" style={{ padding: isTiny ? '1.25rem' : '1.5rem' }}>
-                        {/* Header */}
-                        <div style={{
-                            display: 'flex',
-                            flexDirection: isTiny ? 'column' : 'row',
-                            justifyContent: 'space-between',
-                            alignItems: isTiny ? 'flex-start' : 'flex-start',
-                            gap: '12px',
-                            marginBottom: '1.25rem'
-                        }}>
-                            <div>
-                                <h3 style={{
-                                    fontFamily: 'Outfit',
-                                    fontSize: isTiny ? '1.15rem' : '1.25rem',
-                                    fontWeight: 700,
-                                    color: 'var(--text-primary)',
-                                    marginBottom: '6px',
-                                    lineHeight: 1.3
-                                }}>
-                                    Full Stack Web Developer
-                                </h3>
-                                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-                                    <span style={{
-                                        fontFamily: 'Plus Jakarta Sans',
-                                        fontSize: '0.9rem',
-                                        fontWeight: 600,
-                                        color: '#fbbf24',
-                                    }}>
-                                        La Minds IT Company
-                                    </span>
-                                    <span style={{
-                                        background: 'rgba(251,191,36,0.1)',
-                                        border: '1px solid rgba(251,191,36,0.2)',
-                                        borderRadius: '4px',
-                                        padding: '1px 8px',
-                                        fontFamily: 'JetBrains Mono',
-                                        fontSize: '0.65rem',
-                                        color: '#fbbf24',
-                                    }}>
-                                        Internship
-                                    </span>
-                                </div>
-                            </div>
-
-                            <div style={{
-                                display: 'flex',
-                                flexDirection: 'column',
-                                alignItems: isTiny ? 'flex-start' : 'flex-end',
-                                gap: '8px',
-                                width: isTiny ? '100%' : 'auto',
-                                marginTop: isTiny ? '10px' : '0',
-                                textAlign: isTiny ? 'left' : 'right'
-                            }}>
-                                <div style={{
-                                    display: 'inline-flex',
-                                    alignItems: 'center',
-                                    gap: '6px',
-                                    background: 'rgba(251,191,36,0.07)',
-                                    border: '1px solid rgba(251,191,36,0.15)',
-                                    borderRadius: '6px',
-                                    padding: '4px 10px',
-                                    whiteSpace: 'nowrap'
-                                }}>
-                                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" strokeWidth="2" style={{ flexShrink: 0 }}>
-                                        <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
-                                        <line x1="16" y1="2" x2="16" y2="6" />
-                                        <line x1="8" y1="2" x2="8" y2="6" />
-                                        <line x1="3" y1="10" x2="21" y2="10" />
-                                    </svg>
-                                    <span style={{ fontFamily: 'JetBrains Mono', fontSize: isTiny ? '0.65rem' : '0.7rem', color: '#fbbf24' }}>
-                                        Dec 2025 - Apr 2026 &middot; 5 mos
-                                    </span>
-                                </div>
-                                <p style={{
-                                    fontFamily: 'Plus Jakarta Sans',
-                                    fontSize: '0.75rem',
-                                    color: 'var(--text-muted)',
-                                    fontWeight: 500,
-                                    margin: 0
-                                }}>
-                                    MERN Stack
-                                </p>
-                            </div>
-                        </div>
-
-                        {/* Divider */}
-                        <div style={{ height: '1px', background: 'rgba(251,191,36,0.08)', marginBottom: '1.25rem' }} />
-
-                        {/* Description */}
-                        <p style={{
-                            fontFamily: 'Plus Jakarta Sans',
-                            fontSize: '0.875rem',
-                            lineHeight: 1.7,
-                            color: 'var(--text-secondary)',
-                            marginBottom: '1.5rem',
-                            textAlign: 'justify',
-                        }}>
-                            During my internship at <span style={{ color: '#fbbf24', fontWeight: 600 }}>La Minds IT Company</span>, I worked on real-world full-stack web development projects using HTML, CSS, JavaScript, Tailwind CSS, React, Node.js, Express.js, and MongoDB. I also used tools like <span style={{ color: '#fbbf24', fontWeight: 600 }}>Figma and Postman</span> for UI design and API testing.
-                        </p>
-
-                        {/* Key highlights Toggle (Mobile) */}
-                        <div style={{ marginBottom: '1.5rem' }}>
-                            <button
-                                onClick={() => setIsOpen(!isOpen)}
-                                style={{
-                                    display: 'flex',
-                                    alignItems: 'center',
-                                    justifyContent: 'space-between',
-                                    width: '100%',
-                                    padding: '10px 14px',
-                                    background: 'rgba(251,191,36,0.05)',
-                                    border: '1px solid rgba(251,191,36,0.15)',
-                                    borderRadius: '8px',
-                                    color: '#fbbf24',
-                                    fontFamily: 'Outfit',
-                                    fontSize: '0.85rem',
-                                    fontWeight: 600,
-                                    cursor: 'pointer',
-                                    marginBottom: isOpen ? '12px' : '0',
-                                    transition: 'all 0.3s ease'
-                                }}
-                            >
-                                <span style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                                    <span style={{ fontSize: '1rem' }}>✨</span>
-                                    KEY HIGHLIGHTS
-                                </span>
-                                <svg
-                                    width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"
-                                    style={{ transform: isOpen ? 'rotate(180deg)' : 'rotate(0deg)', transition: 'transform 0.3s ease' }}
-                                >
-                                    <polyline points="6 9 12 15 18 9" />
-                                </svg>
-                            </button>
-
-                            <div style={{
-                                maxHeight: isOpen ? '500px' : '0',
-                                opacity: isOpen ? 1 : 0,
-                                overflow: 'hidden',
-                                transition: 'all 0.4s cubic-bezier(0.4, 0, 0.2, 1)',
-                                paddingLeft: isTiny ? '4px' : '8px'
-                            }}>
-                                <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '8px', marginTop: '4px' }}>
-                                    {[
-                                        'Built real-world full-stack web applications from scratch',
-                                        'Designed responsive UIs using Tailwind CSS and React',
-                                        'Developed RESTful APIs with Node.js and Express.js',
-                                        'Managed MongoDB databases and integrated with backend',
-                                        'Conducted UI design in Figma and API testing with Postman',
-                                    ].map((item, i) => (
-                                        <li key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: '10px', fontFamily: 'Plus Jakarta Sans', fontSize: '0.82rem', color: 'var(--text-secondary)', lineHeight: 1.5, textAlign: 'justify' }}>
-                                            <span style={{ color: '#fbbf24', marginTop: '2px', flexShrink: 0 }}>▸</span>
-                                            {item}
-                                        </li>
-                                    ))}
-                                </ul>
-                            </div>
-                        </div>
-
-                        {/* Tech stack chips */}
-                        <div>
-                            <h4 style={{ fontFamily: 'Outfit', fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-muted)', letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: '10px' }}>
-                                Tech Stack
-                            </h4>
-                            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
-                                {techUsed.map(tech => (
-                                    <span key={tech} style={{
-                                        fontFamily: 'JetBrains Mono',
-                                        fontSize: '0.65rem',
-                                        color: '#fbbf24',
-                                        background: 'rgba(251,191,36,0.08)',
-                                        border: '1px solid rgba(251,191,36,0.2)',
-                                        borderRadius: '5px',
-                                        padding: '3px 8px',
-                                        fontWeight: 500
-                                    }}>
-                                        {tech}
-                                    </span>
-                                ))}
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
+  const scope = useGsap((el) => {
+    // timeline spine draws itself as you scroll through the card
+    gsap.fromTo(
+      '[data-spine]',
+      { scaleY: 0 },
+      {
+        scaleY: 1,
+        transformOrigin: 'top center',
+        ease: 'none',
+        scrollTrigger: { trigger: '[data-exp]', start: 'top 70%', end: 'bottom 60%', scrub: 0.5 },
+      }
     )
+    gsap.from('[data-node]', {
+      scale: 0,
+      duration: 0.8,
+      ease: 'back.out(3)',
+      scrollTrigger: { trigger: '[data-exp]', start: 'top 72%', once: true },
+    })
+
+    // card unveils with a clip-path wipe
+    gsap.fromTo(
+      '[data-exp-card]',
+      { clipPath: 'inset(0 0 100% 0 round 28px)', y: 60 },
+      {
+        clipPath: 'inset(0 0 0% 0 round 28px)',
+        y: 0,
+        duration: 1.3,
+        ease: 'power4.out',
+        clearProps: 'clipPath',
+        scrollTrigger: { trigger: '[data-exp]', start: 'top 80%', once: true },
+      }
+    )
+    gsap.from('[data-exp-in]', {
+      y: 28,
+      opacity: 0,
+      duration: 0.8,
+      ease: 'power3.out',
+      stagger: 0.1,
+      delay: 0.35,
+      scrollTrigger: { trigger: '[data-exp]', start: 'top 80%', once: true },
+    })
+    gsap.from('[data-chip]', {
+      scale: 0.5,
+      opacity: 0,
+      duration: 0.6,
+      ease: 'back.out(2.2)',
+      stagger: 0.045,
+      scrollTrigger: { trigger: '[data-chips]', start: 'top 92%', once: true },
+    })
+
+    // card floats a little slower than the page
+    gsap.to('[data-exp-float]', {
+      y: -30,
+      ease: 'none',
+      scrollTrigger: { trigger: el, start: 'top bottom', end: 'bottom top', scrub: 1 },
+    })
+  }, [])
+
+  const toggle = () => {
+    const next = !expanded
+    setExpanded(next)
+    animateHeight(panel.current, next)
+    if (next) {
+      gsap.fromTo(
+        '[data-highlight]',
+        { x: -24, opacity: 0 },
+        { x: 0, opacity: 1, duration: 0.6, ease: 'power3.out', stagger: 0.09, delay: 0.15 }
+      )
+    }
+  }
+
+  return (
+    <section ref={scope} id="experience" className={sectionPad}>
+      <SectionHeader
+        index="03"
+        label="Experience"
+        parts={[{ text: 'Work' }, { text: 'Experience', accent: true }]}
+      />
+
+      <div data-exp className="relative ml-1 pl-4 sm:ml-4 sm:pl-10 lg:pl-12">
+        {/* spine */}
+        <div className="absolute top-0 bottom-0 left-0 w-[2px] bg-[#DEC4AD]/60" />
+        <div data-spine className="absolute top-0 bottom-0 left-0 w-[2px] bg-[#8C5A3C]" />
+        <div
+          data-node
+          className="absolute top-8 -left-[6px] h-3.5 w-3.5 rounded-full border-[3px] border-[#FFF8F0] bg-[#8C5A3C] shadow-sm sm:-left-[7px] sm:h-4 sm:w-4 sm:border-4"
+        />
+
+        <div data-exp-float>
+          <div data-exp-card className={`${card} p-4 sm:p-9 lg:p-11`}>
+            <div className="flex flex-col justify-between gap-3 border-b border-[#DEC4AD] pb-4 sm:gap-4 sm:pb-6 md:flex-row md:items-center">
+              <div data-exp-in>
+                <div className="mb-2 flex flex-wrap items-center gap-2 sm:gap-3">
+                  <span className={`${mono} rounded-full border border-[#8C5A3C]/30 bg-[#C08552]/30 px-2.5 py-0.5 text-[10px] font-bold tracking-wider text-[#6E5034] uppercase sm:text-xs`}>
+                    Internship
+                  </span>
+                  <span className={`${mono} flex items-center gap-1 text-[10px] font-semibold text-[#8C5A3C] sm:text-xs`}>
+                    <Layers className="h-3 w-3 sm:h-4 sm:w-4" />
+                    MERN Stack
+                  </span>
+                </div>
+                <h3 className={`${heading} text-xl leading-snug font-bold text-[#4B2E2B] sm:text-3xl lg:text-4xl`}>
+                  Full Stack Web Developer
+                </h3>
+                <p className={`${body} mt-1 text-sm font-bold text-[#8C5A3C] sm:text-lg lg:text-xl`}>La Minds IT Company</p>
+              </div>
+
+              <div data-exp-in className="flex items-center gap-3 self-start md:self-auto">
+                <div className={`${serif} text-5xl leading-none font-bold text-[#8C5A3C] sm:text-7xl`}>
+                  <CountUp to={5} />
+                </div>
+                <div className={`${mono} flex flex-col text-[10px] font-semibold tracking-wider text-[#6E5034] uppercase sm:text-sm`}>
+                  <span className="flex items-center gap-1.5">
+                    <Calendar className="h-3 w-3 text-[#8C5A3C] sm:h-4 sm:w-4" />
+                    Months
+                  </span>
+                  <span>Internship</span>
+                </div>
+              </div>
+            </div>
+
+            <p data-exp-in className={`${body} my-4 text-[13px] leading-relaxed text-[#6E5034] sm:my-7 sm:text-lg`}>
+              During my internship at <span className="font-semibold text-[#4B2E2B]">La Minds IT Company</span>, I worked
+              on real-world full-stack web development projects using HTML, CSS, JavaScript, Tailwind CSS, React,
+              Node.js, Express.js, and MongoDB. I also used tools like{' '}
+              <span className="font-semibold text-[#4B2E2B]">Figma and Postman</span> for UI design and API testing.
+            </p>
+
+            <div data-exp-in className="mb-5 sm:mb-8">
+              <button
+                onClick={toggle}
+                aria-expanded={expanded}
+                className={`${mono} flex w-full cursor-pointer items-center justify-between rounded-xl border border-[#DEC4AD] bg-[#FFF8F0] p-3 shadow-sm transition-all hover:border-[#8C5A3C] hover:bg-[#F5E9DC] sm:p-4`}
+              >
+                <span className="text-[10px] font-bold text-[#8C5A3C] sm:text-sm">KEY HIGHLIGHTS &amp; RESPONSIBILITIES</span>
+                <ChevronDown className={`h-4 w-4 text-[#8C5A3C] transition-transform duration-500 sm:h-5 sm:w-5 ${expanded ? 'rotate-180' : ''}`} />
+              </button>
+
+              <div ref={panel} className="h-0 overflow-hidden" aria-hidden={!expanded}>
+                <div className="space-y-2.5 pt-4 pl-1 sm:space-y-3 sm:pl-2">
+                  {highlights.map((item) => (
+                    <div key={item} data-highlight className={`${body} flex items-start gap-3 text-[13px] text-[#6E5034] sm:text-lg`}>
+                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#8C5A3C] sm:h-5 sm:w-5" />
+                      <span>{item}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            <div data-exp-in>
+              <span className={`${mono} mb-2 block text-[10px] font-semibold tracking-widest text-[#8C5A3C] uppercase sm:mb-3 sm:text-sm`}>
+                Tech Stack
+              </span>
+              <div data-chips className="flex flex-wrap gap-1.5 sm:gap-2.5">
+                {techUsed.map((tech) => (
+                  <span key={tech} data-chip className={chip}>
+                    {tech}
+                  </span>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  )
 }

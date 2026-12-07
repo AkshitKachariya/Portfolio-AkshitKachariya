@@ -1,178 +1,185 @@
-import React, { useEffect, useRef, useState } from 'react'
+import { useState, useRef } from 'react'
+import { Code2, Server, Database, Wrench } from 'lucide-react'
+import { useGsap } from '../hooks/useGsap'
+import { gsap, ScrollTrigger } from '../lib/gsap'
+import { serif, heading, mono, card, sectionPad, outline } from '../lib/ui'
+import SectionHeader from '../components/SectionHeader'
+import Tilt from '../components/Tilt'
 
-const skillGroups = [
-    {
-        category: 'Frontend',
-        color: '#fbbf24',
-        icon: '⬡',
-        skills: [
-            { name: 'HTML5', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/html5/html5-original.svg'},
-            { name: 'CSS3', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/css3/css3-original.svg', },
-            { name: 'Bootstrap', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/bootstrap/bootstrap-original.svg'},
-            { name: 'Tailwind CSS', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/tailwindcss/tailwindcss-original.svg'},
-            { name: 'JavaScript', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/javascript/javascript-original.svg'},
-            { name: 'ReactJS', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/react/react-original.svg'},
-        ],
-    },
-    {
-        category: 'Backend',
-        color: '#eab308',
-        icon: '⬢',
-        skills: [
-            { name: 'PHP', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/php/php-original.svg', },
-            { name: 'Node.js', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/nodejs/nodejs-original.svg'},
-            { name: 'Express.js', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/express/express-original.svg'},
-        ],
-    },
-    {
-        category: 'Database',
-        color: '#a78bfa',
-        icon: '◈',
-        skills: [
-            { name: 'MySQL', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/mysql/mysql-original.svg'},
-            { name: 'MongoDB', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/mongodb/mongodb-original.svg'},
-        ],
-    },
-    {
-        category: 'Tools',
-        color: '#fb923c',
-        icon: '◉',
-        skills: [
-            { name: 'GitHub', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/github/github-original.svg'},
-            { name: 'Postman', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/postman/postman-original.svg'},
-            { name: 'Figma', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/figma/figma-original.svg'},
-            { name: 'Canva', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/canva/canva-original.svg'},
-        ],
-    },
+const skillCategories = [
+  { id: 'all', label: 'All Tech' },
+  { id: 'frontend', label: 'Frontend', icon: Code2 },
+  { id: 'backend', label: 'Backend', icon: Server },
+  { id: 'database', label: 'Database', icon: Database },
+  { id: 'tools', label: 'Tools & Design', icon: Wrench },
 ]
 
-function SkillCard({ skill, color, visible }) {
-    return (
-        <div
-            className="glass-card card-hover"
-            style={{
-                padding: '2rem 1.5rem',
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'center',
-                gap: '10px',
-            }}
-        >
-            <div style={{
-                width: '48px',
-                height: '48px',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                borderRadius: '12px',
-                background: 'rgba(255,255,255,0.04)',
-                padding: '8px',
-            }}>
-                <img
-                    src={skill.icon}
-                    alt={skill.name}
-                    style={{ 
-                        width: '32px', 
-                        height: '32px', 
-                        objectFit: 'contain',
-                        filter: skill.name === 'GitHub' ? 'invert(1) brightness(2)' : 
-                                skill.name === 'Express.js' ? 'invert(78%) sepia(40%) saturate(1000%) hue-rotate(350deg) brightness(105%) contrast(105%)' : 'none'
-                    }}
-                    onError={e => { e.target.style.display = 'none' }}
-                />
-            </div>
-            <span style={{
-                fontFamily: 'Plus Jakarta Sans',
-                fontSize: '0.8rem',
-                fontWeight: 600,
-                color: 'var(--text-primary)',
-                textAlign: 'center',
-            }}>
-                {skill.name}
-            </span>
-        </div>
-    )
-}
+const dv = 'https://cdn.jsdelivr.net/gh/devicons/devicon'
+const skillsList = [
+  // Frontend
+  { name: 'HTML5', category: 'frontend', icon: `${dv}/icons/html5/html5-original.svg`, level: 'Semantic HTML' },
+  { name: 'CSS3', category: 'frontend', icon: `${dv}/icons/css3/css3-original.svg`, level: 'Responsive Design' },
+  { name: 'Bootstrap', category: 'frontend', icon: `${dv}/icons/bootstrap/bootstrap-original.svg`, level: 'UI Components' },
+  { name: 'TailwindCSS', category: 'frontend', icon: `${dv}@latest/icons/tailwindcss/tailwindcss-original.svg`, level: 'Utility Styling' },
+  { name: 'JavaScript', category: 'frontend', icon: `${dv}/icons/javascript/javascript-original.svg`, level: 'ES6+ Logic' },
+  { name: 'ReactJS', category: 'frontend', icon: `${dv}/icons/react/react-original.svg`, level: 'Component Development' },
+
+  // Backend
+  { name: 'Node.js', category: 'backend', icon: `${dv}/icons/nodejs/nodejs-original.svg`, level: 'Runtime & REST APIs' },
+  { name: 'Express.js', category: 'backend', icon: `${dv}/icons/express/express-original.svg`, level: 'Routing & Middleware' },
+
+  // Database
+  { name: 'MongoDB', category: 'database', icon: `${dv}/icons/mongodb/mongodb-original.svg`, level: 'Document Store' },
+
+  // Tools
+  { name: 'GitHub', category: 'tools', icon: `${dv}/icons/github/github-original.svg`, level: 'Version Control' },
+  { name: 'Postman', category: 'tools', icon: `${dv}@latest/icons/postman/postman-original.svg`, level: 'API Testing' },
+  { name: 'Figma', category: 'tools', icon: `${dv}/icons/figma/figma-original.svg`, level: 'UI / UX Design' },
+  { name: 'Canva', category: 'tools', icon: `${dv}@latest/icons/canva/canva-original.svg`, level: 'Visual Layouts' },
+]
 
 export default function Skills() {
-    const ref = useRef()
-    const [visible, setVisible] = useState(false)
+  const [activeTab, setActiveTab] = useState('all')
+  const filterScrollRef = useRef(null)
+  const isDraggingRef = useRef(false)
+  const startXRef = useRef(0)
+  const scrollLeftRef = useRef(0)
+  const hasMovedRef = useRef(false)
+  const firstRun = useRef(true)
 
-    useEffect(() => {
-        const observer = new IntersectionObserver(
-            ([entry]) => { if (entry.isIntersecting) setVisible(true) },
-            { threshold: 0.1 }
-        )
-        if (ref.current) observer.observe(ref.current)
-        return () => observer.disconnect()
-    }, [])
+  // Cards animate in on scroll the first time, then re-animate every time the filter changes
+  const scope = useGsap(() => {
+    const cards = gsap.utils.toArray('[data-skill]')
+    const isFirst = firstRun.current
+    firstRun.current = false
 
-    return (
-        <section id="skills" style={{ minHeight: '100vh', padding: '6rem 3rem' }} ref={ref}>
-            <div style={{ maxWidth: '1100px', width: '100%' }}>
-                {/* Section label */}
-                <div style={{ display: 'flex', alignItems: 'center', gap: '16px', marginBottom: '1rem' }}>
-                    <span style={{ fontFamily: 'JetBrains Mono', fontSize: '0.75rem', color: '#fbbf24', letterSpacing: '0.12em', textTransform: 'uppercase' }}>
-                        02. Skills
-                    </span>
-                    <div style={{ flex: 1, height: '1px', background: 'linear-gradient(to right, rgba(251,191,36,0.3), transparent)', maxWidth: '80px' }} />
-                </div>
-
-                <h2 style={{
-                    fontFamily: 'Outfit',
-                    fontSize: 'clamp(2rem, 4vw, 3rem)',
-                    fontWeight: 700,
-                    letterSpacing: '-0.02em',
-                    marginBottom: '0.75rem',
-                    lineHeight: 1.2,
-                }}>
-                    Technical <span className="gradient-text">Skills</span>
-                </h2>
-                <p style={{
-                    fontFamily: 'Plus Jakarta Sans',
-                    color: 'var(--text-secondary)',
-                    fontSize: '1rem',
-                    marginBottom: '3rem',
-                    maxWidth: '500px',
-                    lineHeight: 1.7,
-                }}>
-                    Technologies and tools I've worked with and continue to grow in.
-                </p>
-
-                {skillGroups.map((group) => (
-                    <div key={group.category} style={{ marginBottom: '2.5rem' }}>
-                        {/* Category header */}
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '1.25rem' }}>
-                            <span style={{ color: group.color, fontSize: '1.1rem' }}>{group.icon}</span>
-                            <h3 style={{
-                                fontFamily: 'Outfit',
-                                fontSize: '1.05rem',
-                                fontWeight: 600,
-                                color: 'var(--text-primary)',
-                            }}>
-                                {group.category}
-                            </h3>
-                            <div style={{
-                                flex: 1,
-                                height: '1px',
-                                background: `linear-gradient(to right, ${group.color}30, transparent)`,
-                                maxWidth: '200px',
-                            }} />
-                        </div>
-
-                        {/* Skill cards grid */}
-                        <div style={{
-                            display: 'grid',
-                            gridTemplateColumns: 'repeat(auto-fill, minmax(120px, 1fr))',
-                            gap: '12px',
-                        }}>
-                            {group.skills.map(skill => (
-                                <SkillCard key={skill.name} skill={skill} color={group.color} visible={visible} />
-                            ))}
-                        </div>
-                    </div>
-                ))}
-            </div>
-        </section>
+    gsap.fromTo(
+      cards,
+      { y: 70, opacity: 0, scale: 0.8, rotationX: -35, transformPerspective: 700 },
+      {
+        y: 0,
+        opacity: 1,
+        scale: 1,
+        rotationX: 0,
+        duration: isFirst ? 1 : 0.65,
+        ease: 'back.out(1.4)',
+        stagger: { each: 0.05, from: 'start' },
+        scrollTrigger: isFirst ? { trigger: '[data-skill-grid]', start: 'top 85%', once: true } : undefined,
+        onComplete: () => gsap.set(cards, { clearProps: 'transform' }),
+      }
     )
+    if (!isFirst) requestAnimationFrame(() => ScrollTrigger.refresh())
+
+    // background word slides sideways with scroll
+    gsap.fromTo(
+      '[data-ghost-word]',
+      { xPercent: 8 },
+      { xPercent: -28, ease: 'none', scrollTrigger: { trigger: '[data-skill-grid]', start: 'top bottom', end: 'bottom top', scrub: true } }
+    )
+  }, [activeTab])
+
+  const handleMouseDown = (e) => {
+    isDraggingRef.current = true
+    hasMovedRef.current = false
+    startXRef.current = e.pageX - (filterScrollRef.current?.offsetLeft || 0)
+    scrollLeftRef.current = filterScrollRef.current?.scrollLeft || 0
+  }
+  const handleMouseMove = (e) => {
+    if (!isDraggingRef.current || !filterScrollRef.current) return
+    const x = e.pageX - filterScrollRef.current.offsetLeft
+    const walk = (x - startXRef.current) * 1.5
+    if (Math.abs(walk) > 4) hasMovedRef.current = true
+    filterScrollRef.current.scrollLeft = scrollLeftRef.current - walk
+  }
+  const handleMouseUpOrLeave = () => {
+    isDraggingRef.current = false
+  }
+  const handleFilterClick = (catId) => {
+    if (hasMovedRef.current) {
+      hasMovedRef.current = false
+      return
+    }
+    setActiveTab(catId)
+  }
+  const handleWheel = (e) => {
+    if (e.deltaY !== 0 && filterScrollRef.current) filterScrollRef.current.scrollLeft += e.deltaY
+  }
+
+  const filteredSkills = activeTab === 'all' ? skillsList : skillsList.filter((s) => s.category === activeTab)
+
+  return (
+    <section ref={scope} id="skills" className={`${sectionPad} overflow-hidden`}>
+      {/* sliding ghost word */}
+      <div
+        data-ghost-word
+        aria-hidden="true"
+        className={`${serif} pointer-events-none absolute top-1/2 left-0 -z-10 -translate-y-1/2 text-[9rem] leading-none font-bold whitespace-nowrap select-none sm:text-[18rem] ${outline(0.18)}`}
+      >
+        STACK STACK
+      </div>
+
+      <SectionHeader
+        index="02"
+        label="Technical Skills"
+        parts={[{ text: 'Tools &' }, { text: 'Technologies', accent: true }]}
+        description="Technologies and tools I've worked with and continue to grow in throughout my development journey."
+      />
+
+      <div className="mb-8 flex sm:mb-12">
+        <div
+          ref={filterScrollRef}
+          data-lenis-prevent
+          onWheel={handleWheel}
+          onMouseDown={handleMouseDown}
+          onMouseMove={handleMouseMove}
+          onMouseUp={handleMouseUpOrLeave}
+          onMouseLeave={handleMouseUpOrLeave}
+          className="flex max-w-full shrink-0 cursor-grab touch-pan-x flex-nowrap items-center gap-1.5 overflow-x-auto overscroll-x-contain rounded-full border border-[#C08552] bg-[#F5E9DC] p-1.5 shadow-sm select-none active:cursor-grabbing [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        >
+          {skillCategories.map((cat) => {
+            const isActive = activeTab === cat.id
+            return (
+              <button
+                key={cat.id}
+                onClick={() => handleFilterClick(cat.id)}
+                className={`${heading} shrink-0 cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-medium whitespace-nowrap transition-all duration-300 select-none active:scale-95 sm:px-5 sm:py-2 sm:text-sm ${
+                  isActive
+                    ? 'bg-[#8C5A3C] font-semibold text-[#FFF8F0] shadow-md'
+                    : 'text-[#6E5034] hover:bg-[#DEC4AD]/60 hover:text-[#4B2E2B]'
+                }`}
+              >
+                {cat.label}
+              </button>
+            )
+          })}
+        </div>
+      </div>
+
+      <div data-skill-grid className="grid grid-cols-3 gap-2 sm:gap-4 md:grid-cols-4 lg:grid-cols-5 lg:gap-5">
+        {filteredSkills.map((skill) => (
+          <div key={skill.name} data-skill>
+            <Tilt max={14} scale={1.05} innerClassName={`${card} group flex flex-col items-center p-2.5 text-center sm:p-6`}>
+              <div className="mb-2 flex h-10 w-10 items-center justify-center rounded-xl border border-[#DEC4AD] bg-[#FFF8F0] p-2 shadow-sm transition-all duration-500 group-hover:-rotate-12 group-hover:scale-110 group-hover:border-[#8C5A3C] sm:mb-4 sm:h-16 sm:w-16 sm:rounded-2xl sm:p-3.5">
+                <img
+                  src={skill.icon}
+                  alt={skill.name}
+                  loading="lazy"
+                  className="h-full w-full object-contain"
+                  onError={(e) => {
+                    e.currentTarget.style.display = 'none'
+                  }}
+                />
+              </div>
+              <h3 className={`${heading} text-[11px] leading-tight font-bold text-[#4B2E2B] transition-colors group-hover:text-[#8C5A3C] sm:text-base`}>
+                {skill.name}
+              </h3>
+              <span className={`${mono} mt-0.5 text-[9px] leading-tight font-medium text-[#8C5A3C] sm:mt-1 sm:text-sm`}>
+                {skill.level}
+              </span>
+            </Tilt>
+          </div>
+        ))}
+      </div>
+    </section>
+  )
 }

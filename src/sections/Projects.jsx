@@ -1,412 +1,425 @@
-import { useEffect, useRef, useState } from 'react'
+import { useState, useEffect, useLayoutEffect, useRef, useCallback } from 'react'
+import { createPortal } from 'react-dom'
+import { ExternalLink, CheckCircle2, X, ArrowUpRight } from 'lucide-react'
+import { GithubIcon } from '../components/Icons'
+import { useGsap } from '../hooks/useGsap'
+import { gsap, prefersReducedMotion } from '../lib/gsap'
+import { serif, heading, body, mono, btnPrimary, chip, sectionPad, outline } from '../lib/ui'
+import SectionHeader from '../components/SectionHeader'
+import Magnetic from '../components/Magnetic'
 
 const projectsData = [
-    {
-        id: '2',
-        title: 'StudXWork',
-        subtitle: 'Student Hustle Hub',
-        image: 'studxwork-cover-image.jpg',
-        github: 'https://github.com/AkshitKachariya/Project---StudXWork-Student-Hustle-Hub',
-        tech: ['React.js', 'Tailwind CSS', 'Node.js', 'Express.js', 'MongoDB'],
-        overview: 'StudXWork - Student Hustle Hub is a full-stack platform designed to connect students and recruiters in a single ecosystem. The platform enables students to discover job opportunities, apply for tasks, access study materials, communicate with recruiters, and manage their activities through an intuitive and responsive interface. Recruiters can post jobs and tasks, manage applications, and connect with potential candidates, while administrators oversee platform operations, user management, support requests, notices, and overall system functionality.',
-        challenge: 'The main challenge was developing a scalable multi-role platform with secure authentication, job/task management, messaging, wallet functionality, and role-based access control while maintaining a responsive and user-friendly experience across all modules.',
-        solution: 'The project was developed using React.js, Tailwind CSS, Node.js, Express.js, and MongoDB. The platform connects students and recruiters through job postings, task management, study resources, messaging, wallet management, and application tracking, supported by dedicated Student, Recruiter, and Admin Panels.',
-        stats: [
-            { stat: '3', label: 'Roles' },
-            { stat: 'Real-time', label: 'Chat' },
-            { stat: 'Secure', label: 'Auth' }
-        ],
-        results: [
-            'Responsive and user-friendly Student Hustle Hub platform',
-            'Secure login & role-based authentication system',
-            'Efficient job, task, and application management',
-            'Integrated real-time messaging and communication',
-            'Wallet, request, and support management features',
-            'Modern UI/UX with cross-device compatibility'
-        ]
-    },
-    {
-        id: '1',
-        title: 'Asopalav',
-        subtitle: 'The Cloth Store',
-        image: 'asopalav-cover-image.jpg',
-        github: 'https://github.com/AkshitKachariya/DummyProject---Asopalav---The-Cloth-Store',
-        tech: ['HTML5', 'CSS3', 'Tailwind', 'JavaScript', 'Core PHP', 'MySQL'],
-        overview: 'Asopalav - The Cloth Store is a dummy E-commerce website developed for men’s and women’s fashion shopping. The platform allows users to browse clothing categories, view product details, manage carts, and place orders through a responsive and user-friendly interface.',
-        challenge: 'The main challenge was building a complete eCommerce system with both Admin Panel and User Panel while maintaining responsive design, smooth navigation, secure authentication, and proper product/order management.',
-        solution: 'The project was developed using HTML, CSS, Tailwind CSS, JavaScript, Core PHP, and MySQL. The system includes an Admin Panel for managing products, categories, users, orders, store locations, and branding.',
-        stats: [
-            { stat: '100%', label: 'Responsive' },
-            { stat: '2', label: 'Panels' },
-            { stat: 'Secure', label: 'MySQL' }
-        ],
-        results: [
-            'Responsive online clothing store',
-            'Secure login & authentication system',
-            'Organized category & product management',
-            'Efficient order handling & UI/UX design'
-        ]
+  {
+    id: '02',
+    title: 'StudXWork',
+    subtitle: 'Student Hustle Hub',
+    image: 'studxwork-cover-image.jpg',
+    github: 'https://github.com/AkshitKachariya/Project---StudXWork-Student-Hustle-Hub',
+    tech: ['React.js', 'Tailwind CSS', 'Node.js', 'Express.js', 'MongoDB'],
+    overview:
+      'StudXWork - Student Hustle Hub is a full-stack platform designed to connect students and recruiters in a single ecosystem. The platform enables students to discover job opportunities, apply for tasks, access study materials, communicate with recruiters, and manage their activities through an intuitive and responsive interface. Recruiters can post jobs and tasks, manage applications, and connect with potential candidates, while administrators oversee platform operations, user management, support requests, notices, and overall system functionality.',
+    challenge:
+      'The main challenge was developing a scalable multi-role platform with secure authentication, job/task management, messaging, wallet functionality, and role-based access control while maintaining a responsive and user-friendly experience across all modules.',
+    solution:
+      'The project was developed using React.js, Tailwind CSS, Node.js, Express.js, and MongoDB. The platform connects students and recruiters through job postings, task management, study resources, messaging, wallet management, and application tracking, supported by dedicated Student, Recruiter, and Admin Panels.',
+    stats: [
+      { stat: '3', label: 'Dedicated Roles' },
+      { stat: 'Real-time', label: 'Chat Messaging' },
+      { stat: 'Secure', label: 'JWT Auth' },
+    ],
+    results: [
+      'Responsive and user-friendly Student Hustle Hub platform',
+      'Secure login & role-based authentication system',
+      'Efficient job, task, and application management',
+      'Integrated real-time messaging and communication',
+      'Wallet, request, and support management features',
+      'Modern UI/UX with cross-device compatibility',
+    ],
+  },
+  {
+    id: '01',
+    title: 'Asopalav',
+    subtitle: 'The Cloth Store',
+    image: 'asopalav-cover-image.jpg',
+    github: 'https://github.com/AkshitKachariya/DummyProject---Asopalav---The-Cloth-Store',
+    tech: ['HTML5', 'CSS3', 'Tailwind', 'JavaScript'],
+    overview:
+      'Asopalav - The Cloth Store is a dummy E-commerce website developed for men’s and women’s fashion shopping. The platform allows users to browse clothing categories, view product details, manage carts, and place orders through a responsive and user-friendly interface.',
+    challenge:
+      'The main challenge was building a complete eCommerce system with both Admin Panel and User Panel while maintaining responsive design, smooth navigation, secure authentication, and proper product/order management.',
+    solution:
+      'The project was developed using HTML, CSS, Tailwind CSS, and JavaScript. The system includes an Admin Panel for managing products, categories, users, orders, store locations, and branding.',
+    stats: [
+      { stat: '100%', label: 'Responsive' },
+      { stat: '2', label: 'Panels (Admin & User)' },
+      { stat: 'Full-Stack', label: 'Admin & Cart Flow' },
+    ],
+    results: [
+      'Responsive online clothing store',
+      'Secure login & authentication system',
+      'Organized category & product management',
+      'Efficient order handling & UI/UX design',
+    ],
+  },
+]
+
+const tabs = [
+  { id: 'overview', label: 'Overview' },
+  { id: 'challenge', label: 'Challenge' },
+  { id: 'solution', label: 'Solution' },
+  { id: 'results', label: 'Results' },
+]
+
+function ProjectModal({ project, onClose }) {
+  const [activeTab, setActiveTab] = useState('overview')
+  const backdropRef = useRef(null)
+  const sheetRef = useRef(null)
+  const tabRef = useRef(null)
+  const closing = useRef(false)
+  const firstTab = useRef(true)
+
+  const requestClose = useCallback(() => {
+    if (closing.current) return
+    closing.current = true
+    if (prefersReducedMotion()) return onClose()
+    gsap
+      .timeline({ onComplete: onClose })
+      .to(sheetRef.current, { y: 70, opacity: 0, scale: 0.96, duration: 0.35, ease: 'power3.in' })
+      .to(backdropRef.current, { opacity: 0, duration: 0.25 }, '<0.1')
+  }, [onClose])
+
+  // open animation
+  useLayoutEffect(() => {
+    if (prefersReducedMotion()) return undefined
+    const ctx = gsap.context(() => {
+      gsap.from(backdropRef.current, { opacity: 0, duration: 0.35 })
+      gsap.from(sheetRef.current, { y: 90, opacity: 0, scale: 0.95, duration: 0.7, ease: 'power4.out' })
+      gsap.from('[data-modal-in]', { y: 22, opacity: 0, duration: 0.7, ease: 'power3.out', stagger: 0.07, delay: 0.25 })
+    }, backdropRef)
+    return () => ctx.revert()
+  }, [])
+
+  // tab content cross-fade
+  useLayoutEffect(() => {
+    if (firstTab.current) {
+      firstTab.current = false
+      return
     }
-];
+    if (prefersReducedMotion() || !tabRef.current) return
+    gsap.fromTo(tabRef.current, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.45, ease: 'power3.out' })
+  }, [activeTab])
 
-const ProjectCard = ({ project, isMobile, isSmallDesktop, imageWidth, containerHeight }) => {
-    const [isOpen, setIsOpen] = useState(false);
-    const ref = useRef();
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') requestClose()
+    }
+    const preventBgScroll = (e) => {
+      if (backdropRef.current && e.target === backdropRef.current) {
+        e.preventDefault()
+        e.stopPropagation()
+      }
+    }
 
-    useEffect(() => {
-        const observer = new IntersectionObserver(
-            ([entry]) => { if (entry.isIntersecting) ref.current?.classList.add('visible') },
-            { threshold: 0.1 }
-        );
-        if (ref.current) observer.observe(ref.current);
-        return () => observer.disconnect();
-    }, []);
+    window.__lenis?.stop()
+    document.documentElement.style.overflow = 'hidden'
+    document.body.style.overflow = 'hidden'
+    window.addEventListener('keydown', handleKeyDown)
+    const backdropEl = backdropRef.current
+    backdropEl?.addEventListener('wheel', preventBgScroll, { passive: false })
+    backdropEl?.addEventListener('touchmove', preventBgScroll, { passive: false })
 
-    return (
-        <div
-            ref={ref}
-            className="reveal project-container"
-            style={{
-                background: 'rgba(15,15,18,0.9)',
-                border: '1px solid rgba(251,191,36,0.2)',
-                borderRadius: '24px',
-                overflow: 'hidden',
-                display: 'grid',
-                gridTemplateColumns: isMobile ? '1fr' : `${imageWidth}px 1fr`,
-                gap: '0',
-                width: '100%',
-                height: containerHeight === 'auto' ? 'auto' : `${containerHeight}px`,
-                boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.7)'
-            }}
-        >
-            {/* LEFT COLUMN - IMAGE */}
-            <div className="project-image-wrapper" style={{
-                position: 'relative',
-                width: isMobile ? '100%' : `${imageWidth}px`,
-                height: containerHeight === 'auto' ? '300px' : `${containerHeight}px`,
-                overflow: 'hidden',
-                borderRight: isMobile ? 'none' : '1px solid rgba(251,191,36,0.1)',
-                borderBottom: isMobile ? '1px solid rgba(251,191,36,0.1)' : 'none',
-                background: '#171717'
-            }}>
-                <img
-                    src={project.image}
-                    alt={project.title}
-                    style={{
-                        width: '100%',
-                        height: '100%',
-                        objectFit: 'contain',
-                        objectPosition: 'center top',
-                        display: 'block'
-                    }}
-                />
-                {isMobile && (
-                    <div style={{
-                        position: 'absolute',
-                        inset: 0,
-                        background: 'linear-gradient(to bottom, transparent 60%, rgba(15,15,18,1))'
-                    }} />
-                )}
-            </div>
+    return () => {
+      document.documentElement.style.overflow = ''
+      document.body.style.overflow = ''
+      window.__lenis?.start()
+      window.removeEventListener('keydown', handleKeyDown)
+      backdropEl?.removeEventListener('wheel', preventBgScroll)
+      backdropEl?.removeEventListener('touchmove', preventBgScroll)
+    }
+  }, [requestClose])
 
-            {/* RIGHT COLUMN - CONTENT */}
-            <div style={{
-                display: 'flex',
-                flexDirection: 'column',
-                height: containerHeight === 'auto' ? 'auto' : `${containerHeight}px`,
-                overflow: 'hidden',
-                background: 'linear-gradient(135deg, rgba(255,255,255,0.03) 0%, rgba(255,255,255,0) 100%)'
-            }}>
-                {/* FIXED HEADER */}
-                <div style={{ padding: isMobile ? '1.5rem' : (isSmallDesktop ? '1.5rem 2rem 0.75rem' : '2rem 2.5rem 1rem'), flexShrink: 0 }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '1rem', marginBottom: '1rem' }}>
-                        <div>
-                            <h3 style={{
-                                fontFamily: 'Outfit',
-                                fontSize: isMobile ? '1.8rem' : (isSmallDesktop ? '2rem' : '2.4rem'),
-                                fontWeight: 800,
-                                color: '#fff',
-                                marginBottom: '4px',
-                                letterSpacing: '-0.03em',
-                                lineHeight: 1
-                            }}>
-                                <span style={{ fontFamily: 'JetBrains Mono', color: '#fbbf24', fontSize: '1.2rem', fontWeight: 400 }}>{project.id}.</span> {project.title}
-                            </h3>
-                            <p style={{
-                                fontFamily: 'Plus Jakarta Sans',
-                                fontSize: '0.9rem',
-                                color: 'rgba(255,255,255,0.5)',
-                                fontWeight: 500
-                            }}>
-                                {project.subtitle}
-                            </p>
-                        </div>
+  return createPortal(
+    <div
+      ref={backdropRef}
+      data-lenis-prevent
+      className="fixed inset-0 z-[999999] flex items-end justify-center overflow-hidden overscroll-contain bg-[#452829]/75 p-0 backdrop-blur-sm sm:items-center sm:p-6"
+      onClick={requestClose}
+      role="dialog"
+      aria-modal="true"
+      aria-label={`${project.title} details`}
+    >
+      <div
+        ref={sheetRef}
+        data-lenis-prevent
+        className="relative max-h-[92dvh] w-full max-w-4xl overflow-y-auto overscroll-contain rounded-t-3xl border-t-2 border-[#C08552] bg-[#FFF8F0] p-4 shadow-2xl sm:max-h-[90dvh] sm:rounded-3xl sm:border sm:p-8"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="mx-auto mt-1 mb-3 h-1.5 w-12 rounded-full bg-[#C08552]/40 sm:hidden" />
 
-                        <a
-                            href={project.github}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="btn-primary"
-                            style={{
-                                padding: isMobile ? '8px 16px' : '10px 20px',
-                                display: 'inline-flex',
-                                justifyContent: 'center',
-                                alignItems: 'center',
-                                gap: '8px',
-                                borderRadius: '100px',
-                                fontSize: '0.8rem',
-                                fontWeight: 600,
-                                boxShadow: '0 4px 12px rgba(251,191,36,0.3)'
-                            }}
-                        >
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-                                <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z" />
-                            </svg>
-                            GitHub
-                        </a>
-                    </div>
-
-                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginBottom: isSmallDesktop ? '0.75rem' : '1.25rem' }}>
-                        {project.tech.map(tag => (
-                            <span key={tag} style={{
-                                fontFamily: 'JetBrains Mono',
-                                fontSize: '0.65rem',
-                                color: '#fbbf24',
-                                background: 'rgba(251,191,36,0.1)',
-                                border: '1px solid rgba(251,191,36,0.3)',
-                                borderRadius: '4px',
-                                padding: '3px 10px',
-                                fontWeight: 600
-                            }}>
-                                {tag}
-                            </span>
-                        ))}
-                    </div>
-
-                    {/* CASE STUDY TOGGLE (MOBILE ONLY) */}
-                    <button
-                        onClick={() => setIsOpen(!isOpen)}
-                        style={{
-                            display: isMobile ? 'flex' : 'none',
-                            alignItems: 'center',
-                            justifyContent: 'space-between',
-                            width: '100%',
-                            padding: '12px 16px',
-                            background: 'rgba(251,191,36,0.05)',
-                            border: '1px solid rgba(251,191,36,0.2)',
-                            borderRadius: '12px',
-                            color: '#fff',
-                            fontFamily: 'Outfit',
-                            fontSize: '0.9rem',
-                            fontWeight: 700,
-                            cursor: 'pointer',
-                            transition: 'all 0.3s ease'
-                        }}
-                    >
-                        <span style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                            <span style={{ color: '#fbbf24' }}>📋</span>
-                            VIEW CASE STUDY
-                        </span>
-                        <svg
-                            width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"
-                            style={{ transform: isOpen ? 'rotate(180deg)' : 'rotate(0deg)', transition: 'transform 0.3s ease' }}
-                        >
-                            <polyline points="6 9 12 15 18 9" />
-                        </svg>
-                    </button>
-                </div>
-
-                {!isMobile && (
-                    <div style={{ padding: isSmallDesktop ? '0 2rem' : '0 2.5rem', flexShrink: 0 }}>
-                        <h4 style={{
-                            fontFamily: 'Outfit',
-                            fontSize: isSmallDesktop ? '0.9rem' : '1.1rem',
-                            fontWeight: 700,
-                            color: '#fff',
-                            marginBottom: '10px',
-                            textTransform: 'uppercase',
-                            letterSpacing: '0.1em'
-                        }}>
-                            Case Study
-                        </h4>
-                        <div style={{ width: '100%', height: '2px', background: 'linear-gradient(90deg, #fbbf24 0%, rgba(251,191,36,0) 100%)', marginBottom: isSmallDesktop ? '0.75rem' : '1.5rem' }} />
-                    </div>
-                )}
-
-                {/* SCROLLABLE BODY / DROPDOWN CONTENT */}
-                <div
-                    className="project-scroll"
-                    style={{
-                        flex: 1,
-                        overflowY: isMobile ? 'hidden' : 'scroll',
-                        maxHeight: isMobile ? (isOpen ? '2000px' : '0px') : 'none',
-                        opacity: isMobile ? (isOpen ? 1 : 0) : 1,
-                        padding: isMobile ? (isOpen ? '0.5rem 1.5rem 1.5rem' : '0 1.5rem') : (isSmallDesktop ? '0 2rem 1.5rem' : '0 2.5rem 2.5rem'),
-                        transition: 'all 0.5s cubic-bezier(0.4, 0, 0.2, 1)',
-                        visibility: isMobile && !isOpen ? 'hidden' : 'visible'
-                    }}
-                >
-                    {/* 01 OVERVIEW */}
-                    <div style={{ marginBottom: isSmallDesktop ? '1.25rem' : '1.5rem' }}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '0.5rem' }}>
-                            <span style={{ fontFamily: 'JetBrains Mono', color: '#fbbf24', fontSize: '0.8rem', fontWeight: 800 }}>01</span>
-                            <h5 style={{ fontFamily: 'Outfit', color: '#fff', fontSize: '0.9rem', fontWeight: 700, letterSpacing: '0.05em' }}>OVERVIEW</h5>
-                        </div>
-                        <p style={{ fontFamily: 'Plus Jakarta Sans', color: 'rgba(255,255,255,0.7)', fontSize: '0.85rem', lineHeight: 1.7, paddingLeft: '24px', textAlign: 'justify' }}>
-                            {project.overview}
-                        </p>
-                    </div>
-
-                    {/* 02 CHALLENGE */}
-                    <div style={{ marginBottom: isSmallDesktop ? '1.25rem' : '1.5rem' }}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '0.5rem' }}>
-                            <span style={{ fontFamily: 'JetBrains Mono', color: '#fbbf24', fontSize: '0.8rem', fontWeight: 800 }}>02</span>
-                            <h5 style={{ fontFamily: 'Outfit', color: '#fff', fontSize: '0.9rem', fontWeight: 700, letterSpacing: '0.05em' }}>CHALLENGE</h5>
-                        </div>
-                        <p style={{ fontFamily: 'Plus Jakarta Sans', color: 'rgba(255,255,255,0.7)', fontSize: '0.85rem', lineHeight: 1.7, paddingLeft: '24px', textAlign: 'justify' }}>
-                            {project.challenge}
-                        </p>
-                    </div>
-
-                    {/* 03 SOLUTION */}
-                    <div style={{ marginBottom: isSmallDesktop ? '1.25rem' : '1.5rem' }}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '0.5rem' }}>
-                            <span style={{ fontFamily: 'JetBrains Mono', color: '#fbbf24', fontSize: '0.8rem', fontWeight: 800 }}>03</span>
-                            <h5 style={{ fontFamily: 'Outfit', color: '#fff', fontSize: '0.9rem', fontWeight: 700, letterSpacing: '0.05em' }}>SOLUTION</h5>
-                        </div>
-                        <p style={{ fontFamily: 'Plus Jakarta Sans', color: 'rgba(255,255,255,0.7)', fontSize: '0.85rem', lineHeight: 1.7, paddingLeft: '24px', marginBottom: '1rem', textAlign: 'justify' }}>
-                            {project.solution}
-                        </p>
-
-                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '10px', paddingLeft: '24px' }}>
-                            {project.stats.map((item, i) => (
-                                <div key={i} style={{
-                                    background: 'rgba(251,191,36,0.08)',
-                                    border: '1px solid rgba(251,191,36,0.2)',
-                                    borderRadius: '10px',
-                                    padding: '0.75rem 0.25rem',
-                                    textAlign: 'center',
-                                }}>
-                                    <div style={{ fontFamily: 'Outfit', fontSize: '1rem', fontWeight: 800, color: '#fbbf24', marginBottom: '2px' }}>
-                                        {item.stat}
-                                    </div>
-                                    <div style={{ fontFamily: 'JetBrains Mono', fontSize: '0.5rem', color: 'rgba(255,255,255,0.5)', textTransform: 'uppercase' }}>
-                                        {item.label}
-                                    </div>
-                                </div>
-                            ))}
-                        </div>
-                    </div>
-
-                    {/* 04 RESULTS */}
-                    <div>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '0.5rem' }}>
-                            <span style={{ fontFamily: 'JetBrains Mono', color: '#fbbf24', fontSize: '0.8rem', fontWeight: 800 }}>04</span>
-                            <h5 style={{ fontFamily: 'Outfit', color: '#fff', fontSize: '0.9rem', fontWeight: 700, letterSpacing: '0.05em' }}>RESULTS</h5>
-                        </div>
-                        <ul style={{
-                            fontFamily: 'Plus Jakarta Sans',
-                            color: 'rgba(255,255,255,0.7)',
-                            fontSize: '0.85rem',
-                            lineHeight: 1.7,
-                            paddingLeft: '44px',
-                            margin: 0,
-                            display: 'grid',
-                            gridTemplateColumns: '1fr',
-                            gap: '6px',
-                            listStyleType: 'disc'
-                        }}>
-                            {project.results.map((result, i) => (
-                                <li key={i}>{result}</li>
-                            ))}
-                        </ul>
-                    </div>
-                </div>
-            </div>
+        <div className="sticky -top-4 z-20 mb-4 flex items-center justify-between gap-3 border-b border-[#DEC4AD] bg-[#FFF8F0] pt-2 pb-3.5 sm:-top-8">
+          <div className="min-w-0 pr-2">
+            <h3 className={`${serif} text-2xl leading-tight font-bold break-words text-[#4B2E2B] sm:text-4xl`}>{project.title}</h3>
+            <p className={`${body} mt-0.5 text-sm font-semibold break-words text-[#8C5A3C] sm:text-lg`}>{project.subtitle}</p>
+          </div>
+          <button
+            onClick={requestClose}
+            aria-label="Close modal"
+            className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#C08552] bg-[#F5E9DC] text-[#4B2E2B] shadow-sm transition-all duration-300 hover:rotate-90 hover:bg-[#8C5A3C] hover:text-[#FFF8F0]"
+          >
+            <X className="h-4 w-4 sm:h-5 sm:w-5" />
+          </button>
         </div>
-    );
-};
+
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-12 lg:gap-8">
+          <div data-modal-in className="flex flex-col justify-between gap-3 sm:gap-4 lg:col-span-5">
+            <div className="flex h-36 items-center justify-center overflow-hidden rounded-xl border border-[#C08552] bg-[#F5E9DC]/50 p-2 shadow-inner sm:h-48 sm:rounded-2xl lg:aspect-[4/3] lg:h-auto">
+              <img src={project.image} alt={project.title} className="h-full w-full rounded-lg object-contain sm:rounded-xl" />
+            </div>
+            <div className="grid grid-cols-3 gap-2">
+              {project.stats.map((s) => (
+                <div key={s.label} className="flex min-w-0 flex-col items-center justify-center rounded-xl border border-[#C08552] bg-[#F5E9DC]/70 p-2 text-center sm:p-3">
+                  <div className={`${heading} text-xs leading-tight font-bold break-words text-[#8C5A3C] sm:text-base`}>{s.stat}</div>
+                  <div className={`${mono} mt-1 text-[9px] leading-tight font-semibold tracking-tight break-words text-[#6E5034] uppercase sm:text-xs`}>{s.label}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div data-modal-in className="flex flex-col justify-between lg:col-span-7">
+            <div>
+              <div className="mb-4 flex flex-wrap gap-1.5 sm:mb-5 sm:gap-2">
+                {project.tech.map((t) => (
+                  <span key={t} className={`${mono} rounded-md border border-[#DEC4AD] bg-[#F5E9DC] px-2.5 py-1 text-[11px] font-medium text-[#6E5034] sm:text-sm`}>
+                    {t}
+                  </span>
+                ))}
+              </div>
+
+              <div className="mb-3.5 grid grid-cols-4 gap-1 border-b border-[#DEC4AD] pb-2.5 sm:gap-2">
+                {tabs.map((tab) => (
+                  <button
+                    key={tab.id}
+                    onClick={() => setActiveTab(tab.id)}
+                    className={`${mono} cursor-pointer rounded-lg px-1.5 py-1.5 text-center text-[11px] font-medium whitespace-nowrap transition-all sm:px-4 sm:py-2 sm:text-base ${
+                      activeTab === tab.id ? 'bg-[#8C5A3C] font-bold text-[#FFF8F0] shadow-sm' : 'text-[#6E5034] hover:bg-[#F5E9DC] hover:text-[#4B2E2B]'
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                ))}
+              </div>
+
+              <div ref={tabRef} className={`${body} min-h-[110px] text-[13px] leading-relaxed text-[#6E5034] sm:min-h-[140px] sm:text-lg`}>
+                {activeTab === 'overview' && <p>{project.overview}</p>}
+                {activeTab === 'challenge' && <p>{project.challenge}</p>}
+                {activeTab === 'solution' && <p>{project.solution}</p>}
+                {activeTab === 'results' && (
+                  <div className="space-y-2.5">
+                    {project.results.map((res) => (
+                      <div key={res} className="flex items-start gap-2.5">
+                        <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#8C5A3C] sm:h-5 sm:w-5" />
+                        <span className="font-medium text-[#4B2E2B]">{res}</span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+
+            <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-[#DEC4AD] pt-4 sm:mt-6">
+              <span className={`${mono} text-xs text-[#6E5034] sm:text-sm`}>Full Stack Application</span>
+              <a
+                href={project.github}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={`${btnPrimary} w-full sm:w-auto`}
+              >
+                <GithubIcon className="h-4 w-4" />
+                <span>View on GitHub</span>
+                <ExternalLink className="h-4 w-4" />
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>,
+    document.body
+  )
+}
 
 export default function Projects() {
-    const [windowWidth, setWindowWidth] = useState(typeof window !== 'undefined' ? window.innerWidth : 1200)
+  const [selected, setSelected] = useState(null)
 
-    useEffect(() => {
-        const handleResize = () => setWindowWidth(window.innerWidth)
-        window.addEventListener('resize', handleResize)
-        return () => window.removeEventListener('resize', handleResize)
-    }, [])
+  const scope = useGsap(() => {
+    const cards = gsap.utils.toArray('[data-project]')
 
-    const isMobile = windowWidth <= 1024
-    const isSmallDesktop = windowWidth > 1024 && windowWidth <= 1280
+    cards.forEach((card) => {
+      const enter = card.querySelector('[data-project-enter]')
+      const img = card.querySelector('[data-project-img]')
+      const num = card.querySelector('[data-project-num]')
 
-    // Calculate dynamic sizes for desktop
-    const imageWidth = isMobile ? '100%' : (isSmallDesktop ? 340 : 400)
-    const containerHeight = isMobile ? 'auto' : (isSmallDesktop ? 453 : 533) // height = width * 4/3
+      // entrance: card rises + tilts flat, details cascade
+      gsap
+        .timeline({ scrollTrigger: { trigger: card, start: 'top 85%', once: true }, defaults: { ease: 'power4.out' } })
+        .from(enter, { y: 120, opacity: 0, rotateX: -10, transformPerspective: 1000, duration: 1.3 }, 0)
+        .from(card.querySelectorAll('[data-project-in]'), { y: 30, opacity: 0, duration: 0.9, stagger: 0.09 }, 0.35)
 
-    return (
-        <section id="projects" style={{ 
-            minHeight: '100vh', 
-            padding: isMobile ? '4rem 1.5rem' : '4rem 3rem',
-            display: 'flex',
-            alignItems: 'center',
-        }}>
-            <div style={{ maxWidth: '1100px', width: '100%' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '16px', marginBottom: '0.5rem' }}>
-                    <span style={{ fontFamily: 'JetBrains Mono', fontSize: '0.75rem', color: '#fbbf24', letterSpacing: '0.12em', textTransform: 'uppercase' }}>
-                        04. Projects
-                    </span>
-                    <div style={{ flex: 1, height: '1px', background: 'linear-gradient(to right, rgba(251,191,36,0.3), transparent)', maxWidth: '80px' }} />
-                </div>
+      // screenshot drifts inside its frame
+      gsap.fromTo(
+        img,
+        { yPercent: -7, scale: 1.14 },
+        { yPercent: 7, scale: 1.14, ease: 'none', scrollTrigger: { trigger: card, start: 'top bottom', end: 'bottom top', scrub: true } }
+      )
+      // big outlined index number moves faster than the card
+      gsap.fromTo(
+        num,
+        { yPercent: 25 },
+        { yPercent: -35, ease: 'none', scrollTrigger: { trigger: card, start: 'top bottom', end: 'bottom top', scrub: true } }
+      )
+    })
 
-                <h2 style={{
-                    fontFamily: 'Outfit',
-                    fontSize: 'clamp(2rem, 3vw, 2.5rem)',
-                    fontWeight: 700,
-                    letterSpacing: '-0.02em',
-                    marginBottom: '1.5rem',
-                    lineHeight: 1.2,
-                }}>
-                    Featured <span className="gradient-text">Projects</span>
-                </h2>
+    // desktop: cards stack — the previous one shrinks and dims as the next slides over it
+    const mm = gsap.matchMedia()
+    mm.add('(min-width: 1024px)', () => {
+      cards.forEach((card, i) => {
+        const next = cards[i + 1]
+        if (!next) return
+        const tl = { trigger: next, start: 'top 90%', end: 'top 14%', scrub: true }
+        gsap.to(card.querySelector('[data-project-inner]'), { scale: 0.92, ease: 'none', scrollTrigger: tl })
+        gsap.to(card.querySelector('[data-project-dim]'), { opacity: 0.32, ease: 'none', scrollTrigger: tl })
+      })
+    })
+    return () => mm.revert()
+  }, [])
 
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '2rem' }}>
-                    {projectsData.map(project => (
-                        <ProjectCard
-                            key={project.id}
-                            project={project}
-                            isMobile={isMobile}
-                            isSmallDesktop={isSmallDesktop}
-                            imageWidth={imageWidth}
-                            containerHeight={containerHeight}
+  return (
+    <section ref={scope} id="projects" className={sectionPad}>
+      <SectionHeader
+        index="04"
+        label="Projects"
+        parts={[{ text: 'Featured' }, { text: 'Projects', accent: true }]}
+        description="Practical web applications designed and developed with clean structure, responsive styling, and modern tools. Click any card to view full details."
+      />
+
+      <div className="relative">
+        {projectsData.map((project, idx) => {
+          const reversed = idx % 2 === 1
+          return (
+            <div
+              key={project.title}
+              data-project
+              className={`relative mb-6 sm:mb-10 lg:sticky lg:top-[11vh] ${idx === projectsData.length - 1 ? 'mb-0 sm:mb-0' : 'lg:mb-[16vh]'}`}
+            >
+              <div data-project-enter>
+                <div
+                  data-project-inner
+                  className="relative origin-top overflow-hidden rounded-[1.75rem] border border-[#C08552]/50 bg-[#F5E9DC] p-3.5 shadow-[0_30px_60px_-30px_rgba(75,46,43,0.45)] sm:rounded-[2.25rem] sm:p-6 lg:p-8"
+                >
+                  <div className="grid grid-cols-1 items-center gap-5 sm:gap-8 lg:grid-cols-12 lg:gap-12">
+                    {/* screenshot */}
+                    <div className={`lg:col-span-7 ${reversed ? 'lg:order-2' : ''}`}>
+                      <div
+                        data-project-in
+                        data-cursor="View"
+                        role="button"
+                        tabIndex={0}
+                        aria-label={`Open ${project.title} details`}
+                        onClick={() => setSelected(project)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault()
+                            setSelected(project)
+                          }
+                        }}
+                        className="group relative flex aspect-[16/10] cursor-pointer items-center justify-center overflow-hidden rounded-2xl border border-[#C08552] bg-[#FFF8F0] shadow-inner sm:rounded-3xl"
+                      >
+                        <img
+                          data-project-img
+                          src={project.image}
+                          alt={project.title}
+                          className="h-full w-full object-contain p-2 will-change-transform"
                         />
-                    ))}
+                        <div className="pointer-events-none absolute inset-0 bg-[#4B2E2B]/0 transition-colors duration-500 group-hover:bg-[#4B2E2B]/10" />
+                        <span
+                          className={`${mono} absolute bottom-3 left-3 rounded-full bg-[#4B2E2B]/90 px-3 py-1 text-[10px] font-semibold tracking-wider text-[#FFF8F0] uppercase sm:text-xs`}
+                        >
+                          {project.subtitle}
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* details */}
+                    <div className={`relative lg:col-span-5 ${reversed ? 'lg:order-1' : ''}`}>
+                      <span
+                        data-project-num
+                        aria-hidden="true"
+                        className={`${serif} pointer-events-none absolute -top-8 right-0 text-[6rem] leading-none font-bold select-none sm:-top-12 sm:text-[9rem] ${outline(0.45)}`}
+                      >
+                        0{idx + 1}
+                      </span>
+
+                      <div data-project-in className={`${mono} relative mb-2 text-xs font-bold tracking-widest text-[#8C5A3C] uppercase`}>
+                        Project / 0{idx + 1}
+                      </div>
+                      <h3 data-project-in className={`${serif} relative text-3xl leading-tight font-bold text-[#4B2E2B] sm:text-5xl`}>
+                        {project.title}
+                      </h3>
+                      <p data-project-in className={`${heading} relative mt-1 text-sm font-semibold text-[#8C5A3C] sm:text-lg`}>
+                        {project.subtitle}
+                      </p>
+                      <p data-project-in className={`${body} relative mt-3 line-clamp-3 text-[13px] leading-relaxed text-[#6E5034] sm:mt-4 sm:text-base`}>
+                        {project.overview}
+                      </p>
+
+                      <div data-project-in className="relative mt-4 grid grid-cols-3 gap-2">
+                        {project.stats.map((s) => (
+                          <div key={s.label} className="rounded-xl border border-[#DEC4AD] bg-[#FFF8F0]/80 p-2 text-center">
+                            <div className={`${heading} text-xs leading-tight font-bold text-[#8C5A3C] sm:text-sm`}>{s.stat}</div>
+                            <div className={`${mono} mt-0.5 text-[8px] leading-tight font-semibold tracking-tight text-[#6E5034] uppercase sm:text-[10px]`}>
+                              {s.label}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+
+                      <div data-project-in className="relative mt-4 flex flex-wrap gap-1.5">
+                        {project.tech.map((t) => (
+                          <span key={t} className={chip}>
+                            {t}
+                          </span>
+                        ))}
+                      </div>
+
+                      <div data-project-in className="relative mt-5 flex flex-wrap items-center gap-3 sm:mt-6">
+                        <Magnetic strength={0.25}>
+                          <button onClick={() => setSelected(project)} className={btnPrimary}>
+                            <span>Case Study</span>
+                            <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                          </button>
+                        </Magnetic>
+                        <a
+                          href={project.github}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className={`${mono} inline-flex items-center gap-1.5 rounded-full border border-[#C08552] bg-[#FFF8F0] px-4 py-2.5 text-xs font-semibold text-[#4B2E2B] transition-all hover:bg-[#4B2E2B] hover:text-[#FFF8F0] sm:text-sm`}
+                        >
+                          <GithubIcon className="h-4 w-4" />
+                          <span>GitHub</span>
+                        </a>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* dimming veil used by the stacking effect */}
+                  <div data-project-dim className="pointer-events-none absolute inset-0 rounded-[inherit] bg-[#4B2E2B] opacity-0" />
                 </div>
+              </div>
             </div>
+          )
+        })}
+      </div>
 
-            <style>{`
-                .project-scroll::-webkit-scrollbar {
-                    width: 6px;
-                }
-                .project-scroll::-webkit-scrollbar-track {
-                    background: rgba(255, 255, 255, 0.05);
-                    border-radius: 10px;
-                }
-                .project-scroll::-webkit-scrollbar-thumb {
-                    background: #fbbf24;
-                    border-radius: 10px;
-                    border: 2px solid rgba(15,15,18,0.9);
-                }
-                .project-scroll::-webkit-scrollbar-thumb:hover {
-                    background: #f59e0b;
-                }
-
-                @media (max-width: 1024px) {
-                    #projects {
-                        min-height: auto !important;
-                        padding: 6rem 1.5rem !important;
-                    }
-                }
-            `}</style>
-        </section>
-    )
+      {selected && <ProjectModal project={selected} onClose={() => setSelected(null)} />}
+    </section>
+  )
 }
